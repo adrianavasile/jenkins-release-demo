@@ -22,10 +22,14 @@
 		<developer/>
 	</developers>
 	<scm>
-		<connection/>
-		<developerConnection/>
-		<tag/>
-		<url/>
+		<connection>
+			scm:git:https://github.com/adrianavasile/jenkins-release-demo.git
+		</connection>
+		<developerConnection>
+			scm:git:https://github.com/adrianavasile/jenkins-release-demo.git
+		</developerConnection>
+		<url>https://github.com/adrianavasile/jenkins-release-demo</url>
+		<tag>HEAD</tag>
 	</scm>
 	<properties>
 		<java.version>21</java.version>
@@ -73,6 +77,19 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+			</plugin>
+
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-release-plugin</artifactId>
+				<version>3.2.0</version>
+				<configuration>
+					<tagNameFormat>v@{project.version}</tagNameFormat>
+					<autoVersionSubmodules>true</autoVersionSubmodules>
+					<preparationGoals>clean verify</preparationGoals>
+					<goals>deploy</goals>
+					<arguments>-Dmaven.test.skip=true</arguments>
+				</configuration>
 			</plugin>
 		</plugins>
 	</build>

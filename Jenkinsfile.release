@@ -1,0 +1,127 @@
+pipeline {
+    agent any
+
+    tools {
+        maven 'Maven-3.9'
+    }
+
+    options {
+        skipDefaultCheckout()
+        disableConcurrentBuilds()
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+    }
+
+    parameters {
+        string(
+            name: 'RELEASE_VERSION',
+            defaultValue: '1.0.0',
+            description: 'Official release version',
+            trim: true
+        )
+
+        string(
+            name: 'DEVELOPMENT_VERSION',
+            defaultValue: '1.0.1-SNAPSHOT',
+            description: 'Next development version',
+            trim: true
+        )
+
+        booleanParam(
+            name: 'DRY_RUN',
+            defaultValue: true,
+            description: 'Simulate release preparation without publishing'
+        )
+    }
+
+    stages {
+        stage('Validate Parameters') {
+            steps {
+                script {
+                    if (!(params.RELEASE_VERSION ==~ /\d+\.\d+\.\d+/)) {
+                        error('Invalid release version')
+                    }
+
+                    if (!(params.DEVELOPMENT_VERSION ==~ /\d+\.\d+\.\d+-SNAPSHOT/)) {
+                        error('Invalid development version')
+                    }
+                }
+            }
+        }
+
+        stage('Checkout') {
+            steps {
+                deleteDir()
+                checkout scm
+
+                sh '''
+                    git checkout -B main
+                    git config user.name "Jenkins Release"
+                    git config user.email "jenkins@example.com"
+                    git status
+                '''
+            }
+        }
+
+        stage('Prepare Release') {
+            steps {
+                withCredentials([
+                    gitUsernamePassword(
+                        credentialsId: 'github-release-credentials',
+                        gitToolName: 'Default'
+                    ),
+                    usernamePassword(
+                        credentialsId: 'nexus-credentials',
+                        usernameVariable: 'NEXUS_USERNAME',
+                        passwordVariable: 'NEXUS_PASSWORD'
+                    )
+                ]) {
+                    sh '''
+                        mvn -B -s "$WORKSPACE/ci/settings.xml" \
+                            release:prepare \
+                            -DreleaseVersion="$RELEASE_VERSION" \
+                            -DdevelopmentVersion="$DEVELOPMENT_VERSION" \
+                            -Dtag="v$RELEASE_VERSION" \
+                            -DdryRun="$DRY_RUN"
+                    '''
+                }
+            }
+        }
+
+        stage('Perform Release') {
+            when {
+                expression {
+                    !params.DRY_RUN
+                }
+            }
+
+            steps {
+                withCredentials([
+                    gitUsernamePassword(
+                        credentialsId: 'github-release-credentials',
+                        gitToolName: 'Default'
+                    ),
+                    usernamePassword(
+                        credentialsId: 'nexus-credentials',
+                        usernameVariable: 'NEXUS_USERNAME',
+                        passwordVariable: 'NEXUS_PASSWORD'
+                    )
+                ]) {
+                    sh '''
+                        mvn -B -s "$WORKSPACE/ci/settings.xml" \
+                            release:perform
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'Release pipeline completed successfully'
+        }
+
+        failure {
+            echo 'Release pipeline failed. Inspect Git and Nexus before retrying.'
+        }
+    }
+}

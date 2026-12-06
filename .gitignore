@@ -31,3 +31,10 @@ build/
 
 ### VS Code ###
 .vscode/
+
+release.properties
+pom.xml.releaseBackup
+pom.xml.tag
+pom.xml.next
+pom.xml.branch
+pom.xml.backup
