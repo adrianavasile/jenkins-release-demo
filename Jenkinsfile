@@ -26,9 +26,21 @@ pipeline {
             }
         }
 
-        stage('Build & Package') {
+        stage('Build & Publish') {
             steps {
-                sh 'mvn -B clean package -Dmaven.test.skip=true'
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'nexus-credentials',
+                        usernameVariable: 'NEXUS_USERNAME',
+                        passwordVariable: 'NEXUS_PASSWORD'
+                    )
+                ]) {
+                    sh '''
+                        mvn -B -s ci/settings.xml \
+                            clean deploy \
+                            -Dmaven.test.skip=true
+                    '''
+                }
             }
         }
 
@@ -42,11 +54,11 @@ pipeline {
 
     post {
         success {
-            echo 'Build completed successfully'
+            echo 'Build and artifact publication completed successfully'
         }
 
         failure {
-            echo 'Build failed'
+            echo 'Build or artifact publication failed'
         }
     }
 }
