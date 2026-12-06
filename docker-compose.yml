@@ -18,6 +18,26 @@ services:
     volumes:
       - nexus_data:/nexus-data
 
+  tomcat-dev:
+    image: tomcat:10.1-jdk21-temurin-noble
+    container_name: tomcat-dev
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8082:8080"
+    volumes:
+      - tomcat_dev_webapps:/usr/local/tomcat/webapps
+
+  tomcat-prod:
+    image: tomcat:10.1-jdk21-temurin-noble
+    container_name: tomcat-prod
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8083:8080"
+    volumes:
+      - tomcat_prod_webapps:/usr/local/tomcat/webapps
+
 volumes:
   jenkins_home:
   nexus_data:
+  tomcat_dev_webapps:
+  tomcat_prod_webapps:
