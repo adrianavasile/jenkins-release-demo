@@ -9,7 +9,7 @@
 	</parent>
 	<groupId>com.demo</groupId>
 	<artifactId>jenkins-release-demo</artifactId>
-	<version>1.0.0</version>
+	<version>1.0.1-SNAPSHOT</version>
 	<packaging>war</packaging>
 	<name>Jenkins Release Demo</name>
 	<description>CI/CD demonstration using Jenkins, Maven and Nexus</description>
@@ -28,7 +28,7 @@
 			scm:git:https://github.com/adrianavasile/jenkins-release-demo.git
 		</developerConnection>
 		<url>https://github.com/adrianavasile/jenkins-release-demo</url>
-		<tag>v1.0.0</tag>
+		<tag>HEAD</tag>
 	</scm>
 	<properties>
 		<java.version>21</java.version>
