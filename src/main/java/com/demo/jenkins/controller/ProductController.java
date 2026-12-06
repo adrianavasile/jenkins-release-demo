@@ -22,6 +22,8 @@ public class ProductController {
     public List<Product> findAll() {
         return productService.findAll();
     }
+
+    // FIX BUG IN THIS VERSION
 }
 
 // HERE I IMPLEMENT HRP-101
